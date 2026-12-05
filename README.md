@@ -1,68 +1,32 @@
 # OG3DDesign
-A cross-platform tool for the design and planning of field leveling, developed using .NET and Avalonia UI (Avalonia 11, .NET 8, MVVM) with a decoupled architecture (`OG3DDesign` + `OG3DDesign.Core`).
-> \*\*Note:\*\* This project is under active development. Please review all topographic and leveling results and calculations before applying them in the field.
->
-- **Import via OG3D field folder** (Field.txt + all Survey_*.ags files + SurveyAutoSave.txt): merges sources, classifies codes (`0mb_4g`, `2PER`, `3GRD`), removes duplicates, and calculates the boundary area, extents, dZ, and natural drainage (using a free-adjustment least-squares method). Validated using four real-world field datasets.
-- **Interactive map**: terrain points color-coded by elevation (blue → green → red gradient, similar to OptiSurface); the PER boundary is shown in red. Includes a 50m grid, scale bar, and north arrow. Supports zooming via the mouse wheel (centered on the cursor) and panning by dragging.
-- **Report panel**: displays relevant field data.
-- **Bilingual (EN/ES)**: an English/Spanish selector is available in the panel header. Upon the first launch, the application auto-detects the system language (`es*` → Spanish; all others → English), and the selection is saved in `%APPDATA%\OG3DDesign\settings.json`. Language switching is instantaneous and does not require a restart; all text strings are managed within `OG3DDesign.Core/I18n.cs` (using EN/ES keys), ensuring no UI text is hardcoded elsewhere. Numerical values ​​consistently use a decimal point (invariant culture), matching the format used in OG3D and .ags files.
-- **Elevation legend** (top right): a color ramp representing elevation values ​​across the site (6 steps, from minimum to maximum).
-- **Boundary**: In *create* mode, clicking adds vertices; clicking the first vertex closes the polygon, while a right-click cancels the operation. In *edit* mode, dragging a vertex moves it, clicking an edge inserts a new vertex, and right-clicking a vertex deletes it. The boundary is now independent of the PER points; deleting points does not break the boundary, and the area is recalculated dynamically.
-- **Points**: Hovering over a point displays a tooltip (altitude + code). In *Delete points* mode, you can remove points by area: draw a polygon around the points you wish to delete (click to add vertices, click the first vertex to close, right-click to cancel). As you draw, any points falling within the polygon are highlighted with a red ring; upon closing the polygon, the system prompts for confirmation—displaying the number of points to be removed—before proceeding with the deletion.
-- **Undo**: Accessible via a toolbar button or the Ctrl+Z shortcut. Each change saves a snapshot of the points and the boundary (up to a maximum of 100 steps). Pressing the ESC key cancels any ongoing action.
-- **Profile**: In *Profile* mode, clicking two points on the map draws a yellow line and opens a cross-section graph at the bottom. Sampling is performed using a "nearest neighbor" approach with an expanding radius (from 2 to 32 meters). Where no points exist, the line is interrupted (creating a gap)—no elevation values ​​are interpolated. A right-click removes the profile.
-- All five modes support zooming and panning; a usage hint for the active mode is displayed in the top toolbar.
-- **Solver with 3 modes** (section 4.4 of the plan, using the same mathematical approach as the CutFillSolver prototype): *Free* (full least-squares fit), *Fixed direction* (fixed dip azimuth, with slope determined via least squares), and *Direction + slope* (only the intercept remains to be solved). No specific anchor point is required: the fit automatically positions the plane at the centroid (mean elevation). An optional anchor can be used to force a specific elevation at the centroid (e.g., at a drainage outlet).
-- **Cut and fill map**: A 1 m regular grid clipped by the project boundary. The existing surface is sampled using a nearest-neighbor approach with an expanding search radius (2–32 m); cells with no nearby data points are left as "no data." Red indicates cut, and green indicates fill. The legend displays the maximum cut depth, maximum fill height, cut/fill ratio, and the vertical shift (δ).
-- **Target ratio**: The intercept is adjusted via bisection (60 iterations) until the desired cut/fill ratio is achieved (default is 1.2, accounting for soil shrinkage). The resulting vertical shift (δ) is displayed in the panel and the legend.
-- **Slope range**: Minimum (default 0.1%, for drainage) and maximum (10%). If the calculated fit falls outside this range, the slope is constrained to the limit while maintaining the calculated direction, and a warning is issued.
-- **Warnings**: Includes alerts for negative slope (the plane rises in the direction of the intended fall), orientation opposing natural drainage (>90°), and instances where the slope has been constrained to a limit.
-- **Design profile**: The dashed amber line in the graph represents the design plane, evaluated at each sample point along the profile (see Figure 1 of the plan). - **Validation**: The self-test reproduces the figures in Table 2 of the plan using a synthetic survey from a prototype (dip 111.8°, slope 1.612%, −1.496% at 270°, anchored at the centroid with a difference of 7e−15 m, 9600 cells) and calculates the complete design based on the actual survey.
-- **Cut/fill tooltip (in cm)**: In the *Cut/Fill* view, hovering the cursor highlights the corresponding 1 m cell and displays the required cut or fill amount in centimeters (e.g., "cut 12.7 cm" in red, "fill 8.3 cm" in green). The tooltip disappears when panning, zooming, or moving the cursor off the map, ensuring that no value is displayed for a cell that is no longer under the cursor.
-- **Direction drawn on the map** (user request): Instead of manually entering degrees, the *Direction* mode allows the user to draw the dip line with two clicks (using a "rubber-band" line with an amber arrow at the end). This automatically populates the azimuth field in the panel and activates "Fixed Direction" mode. A right-click removes the line, though the arrow remains on the map as a reference for the design.
-- **Three map views** (user request): *Survey* (points colored by elevation, as usual), *Proposed* (a continuous gradient representing the elevation of the designed plane, with a "Designed Elevation" legend), and *Cut/Fill* (a red/green gradient). In the gradient-based views, individual points are not rendered; instead, the 1 m grid is drawn using 32 fine segments to create a smooth gradient effect. The geometries are cached in terrain coordinates, ensuring fluid panning and zooming. The two design views are enabled when a design is calculated, and the system reverts to the "Survey" view if the design is removed. If the user enters a boundary-editing or deletion mode, the points reappear to allow for further work. 
 
-- *Boundary closure*: Previously, when creating a boundary, the click intended to close the polygon would target a vertex on the existing boundary rather than the one currently being drawn, preventing closure. Now, clicking on the first drawn vertex (within a ±10 px radius) successfully closes the polygon. 
-- *BM label*: Points with code 0 in the .ags file (the `0mb_4g` benchmark/marker) are now rendered as a large white circle with an amber "BM" label on a dark background (pill-shaped), across all map views. 
-- *Direction arrow (dark blue)*: Previously, this used the same amber color as the profile, leading to confusion. It now features a line, a "rubber-band" line, and an arrowhead, all in a distinct dark blue. 
-- *No overlap with the toolbar*: The map is now clipped to its frame (`ClipToBounds`); even at high zoom levels, it no longer renders over the toolbar or the side panel.
-- **Cross-slope drawn on the map**: In *Cross-slope* mode—after setting the primary slope using *Direction* mode—a dashed perpendicular guide appears. The user defines the cross-slope with two clicks: first at the HIGH point, then at the LOW point (indicated by an orange arrow). The starting point of the line is projected onto the AXIS of the primary slope (the arrow originates from it), and the arrow serves solely to establish the SIDE. The app calculates the geometry (the component perpendicular to the primary slope) and populates the "Cross-slope %" field; the user simply enters the magnitude, and the sign is applied automatically (redrawing in the opposite direction flips the sign). If the drawn line is nearly parallel to the primary slope, the app issues a warning and considers only its perpendicular (⟂) component. The primary slope takes precedence—retaining its azimuth and pre-set slope limit—while the intercept remains fixed. A white arrow representing the COMBINED fall is displayed in real-time on the map, and the summary shows both the combined fall and slope. An alert is triggered if the combined value exceeds the maximum operational limit. A right-click removes the cross-slope. The self-test verifies the precise analytical calculations (e.g., a 2% primary slope to the east + a 1.5% cross-slope → B=−0.02, C=+0.015, 2.5% total, 126.9° fall), the priority of the slope limit, and the sign assignment based on the drawing direction (+θ+90° / −θ−90°).
-- **Interface adjustments**: The "rubber-band" line for the primary direction is now visible again during drawing (it had been lost during the refactoring of the arrows). Additionally, the north indicator (▲ + N) is now drawn above the elevation, cut/fill, and design labels, rather than below them. - **Design zones with independent slopes** (e.g., a "pitched roof" configuration, with one slope falling to the east and another to the west). Using the *Zones: Create* mode, you can draw polygons that the app labels Z1, Z2, etc. (following the same process as defining the boundary: click to add a vertex, click the first vertex to close the shape, or right-click to cancel). In the panel, the "Active" option selects a specific zone; when a zone is active, the *Direction* and *Transverse* lines—as well as the Fall/Slope/Transverse fields—apply ONLY to that zone. Each zone also stores its own **smoothing** distance (default: 5 m).
-"Remove zone" deletes the active zone, while "Undo" restores it (zones are included in snapshots). During calculation, each zone is processed using the same solver (adjusting based on its own points, slope limits, and zone-specific ratios). The combined mesh **blends the two planes along the ridge line**: at the 50/50 edge, the transition is continuous on both sides, while beyond the smoothing distance, the individual plane for that zone takes precedence. Areas outside of defined zones are not part of the design (a warning indicates the percentage of cells not covered by a zone). The "Proposed" and "Cut/Fill" views, along with profiles and volume calculations, utilize this blended surface, and the summary provides a breakdown of cut and fill by zone. Tip for a "roof" configuration: define each zone by drawing outward using the *Direction + Slope* mode (entering the specific slope value); using only the *Direction* setting might cause the side opposing the natural drainage path to be inverted. The self-test verifies a synthetic scenario (B=±0.02 with slopes at 270°/90°), ensures continuity at the ridge line (0.000 mm), confirms the smoothing transition (blending between planes within the specified range, with the individual plane prevailing further away), and validates calculations for a real-world site with two zones (resulting in a ratio of 1.19 ≈ 1.2). and the dismantling of zones.
-**Cut-and-fill map using the OpenGrade3D discrete color palette**: red, orange, and yellow for cut; gray for "at grade" (on-elevation) in the center; lime, sky blue, and steel blue for fill. Fixed thresholds in cm (±2 for "at grade," and 15 and 40 for cut bands), a legend with the 7 color swatches in the order shown on the chart, and a cursor tooltip in orange/sky blue.
+A cross-platform tool for agricultural field leveling design in **OpenGrade3D**, built with **.NET 8** and **Avalonia UI** (MVVM architecture).
 
- ## Building and Running
+> **Note:** Active development project. Always verify topographic and leveling calculations before field application.
 
-### Using Visual Studio (recommended on Windows)
+---
 
-1. Visual Studio 2022 17.8 or later with the **".NET desktop development"** workload (includes the .NET 8 SDK). 
-Alternatively, you can use Visual Studio Code with the C# Dev Kit, or JetBrains Rider.
-2. Open the `src/OG3DDesign.sln` solution (it contains two projects: `OG3DDesign.Core` and `OG3DDesign.App`; `OG3DDesign.App` is the startup project).
-3. Press `Ctrl+Shift+B` to build, and `F5` to run.
+## Key Features
 
-To preview `.axaml` files within Visual Studio, it is recommended to install the free "Avalonia for Visual Studio" extension
-(*Extensions → Manage Extensions*). The project will still build and run without it, but you will not be able to preview the XAML.
+* **Data Import & Localization:** Imports and merges OpenGrade3D field folders, classifies survey codes, removes duplicates, and computes boundaries and least-squares drainage with a bilingual EN/ES interface.
+* **Interactive Map & Editing Tools:** Offers Survey, Proposed, and Cut/Fill map views with zoom/pan controls, boundary polygon creation, area-based point deletion with **Undo** (`Ctrl+Z`), and cross-section profile inspection.
+* **Leveling Solver & Design Zones:** Includes 3 solver modes (*Free*, *Fixed direction*, *Direction + slope*), interactive slope vector drawing, target cut/fill ratio adjustment, and multi-zone design support.
 
-### Using the Command Line
+---
 
-```bash
-dotnet build src/OG3DDesign.App/OG3DDesign.App.csproj
-dotnet run --project src/OG3DDesign.App/OG3DDesign.App.csproj
-```
+## Installation and Usage
 
-In the app: select *Open field folder…* and choose an `OG3d_*` folder.
+### Option 1: Download Compiled Version
+1. Download the package from the **[Releases](https://github.com)** page.
+2. Extract the `.zip` archive and run `OG3DDesign.exe` (or the Linux/macOS executable).
+3. Click **Open field folder…** to select an `OG3d_*` survey folder.
 
-Installation and usage
+### Option 2: Build from Source
+* **Visual Studio (Windows):** Open `OG3DDesign.sln` (.NET 8 SDK), set `OG3DDesign.App` as startup, and build or run the project.
+* **Command Line:** Run `dotnet build OG3DDesign.App/OG3DDesign.App.csproj` followed by `dotnet run --project OG3DDesign.App/OG3DDesign.App.csproj`.
 
-Option 1: Download the compiled version (Releases)
-Go to the "Releases" tab in this repository.
-Download the package for your operating system and extract it.
-Run `OG3DDesign` (or `OG3DDesign.exe` on Windows).
+---
 
 ## License
 
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE.md) for more details.
-
+Released under the **GNU General Public License v3.0 (GPL-3.0)**. See the [LICENSE](LICENSE) file for details.
