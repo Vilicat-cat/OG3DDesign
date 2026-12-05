@@ -58,3 +58,11 @@ Option 1: Download the compiled version (Releases)
 Go to the "Releases" tab in this repository.
 Download the package for your operating system and extract it.
 Run `OG3DDesign` (or `OG3DDesign.exe` on Windows).
+
+## License
+
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE.md) for more details.
+
