@@ -1,0 +1,302 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OG3DDesign.App"
+        x:Class="OG3DDesign.App.MainWindow"
+        Title="{Binding WindowTitle}"
+        Icon="avares://OG3DDesign/og3d-design.ico"
+        Width="1280" Height="820"
+        WindowStartupLocation="CenterScreen"
+        Background="#10131A">
+
+  <Window.Styles>
+    <!-- fase 8: el botón del grupo con el modo/capa activo se marca -->
+    <Style Selector="Button.grp.active">
+      <Setter Property="Background" Value="#2E3547"/>
+      <Setter Property="BorderBrush" Value="#4A5568"/>
+    </Style>
+    <Style Selector="RadioButton.active">
+      <Setter Property="Background" Value="#2E3547"/>
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="40,*">
+
+    <!-- toolbar fase 8: grupos desplegables con icono —
+         Archivos | Explorar | Dibujo · Herramientas · Capas | Deshacer · Ayuda + pista -->
+    <Border Grid.Row="0" Background="#171B24"
+            BorderBrush="#2A3140" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal" Margin="10,0"
+                  VerticalAlignment="Center" Spacing="2">
+
+        <!-- Archivos: carpeta de campo, proyecto .og3d y exportación .agd -->
+        <Button x:Name="BtnGroupFiles" Classes="grp" Height="28" Padding="7,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+            <TextBlock Text="{Binding LblGroupFiles}" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Text="▾" FontSize="9" Opacity="0.6" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{Binding LblOpen}" FontSize="12" Click="OnOpenFolderClick"/>
+              <MenuItem Header="{Binding LblSaveProject}" FontSize="12" Click="OnSaveProjectClick"/>
+              <MenuItem Header="{Binding LblOpenProject}" FontSize="12" Click="OnOpenProjectClick"/>
+              <MenuItem Header="{Binding LblExport}" FontSize="12" Click="OnExportClick"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Explorar: cursor libre (pan/zoom) -->
+        <RadioButton x:Name="RbExplore" GroupName="modes" Height="28" Padding="7,3" Margin="6,0,0,0"
+                     IsChecked="{Binding IsModeNormal, Mode=TwoWay}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M5.5 2 L19 9.9 L12.4 11.3 L9.3 20.5 Z"/>
+            <TextBlock Text="{Binding LblModeNormal}" FontSize="12" VerticalAlignment="Center"/>
+          </StackPanel>
+        </RadioButton>
+
+        <!-- Dibujo: límite, zonas, perfil y borrado de puntos -->
+        <Button x:Name="BtnGroupDraw" Classes="grp" Height="28" Padding="7,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+            <TextBlock Text="{Binding LblGroupDraw}" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Text="▾" FontSize="9" Opacity="0.6" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{Binding LblModeBoundaryNew}" Tag="BoundaryNew" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeBoundaryNew, Mode=OneWay}" Click="OnModeClick"/>
+              <MenuItem Header="{Binding LblModeBoundaryEdit}" Tag="BoundaryEdit" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeBoundaryEdit, Mode=OneWay}" Click="OnModeClick"/>
+              <MenuItem Header="{Binding LblModeZoneNew}" Tag="ZoneNew" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeZoneNew, Mode=OneWay}" Click="OnModeClick"/>
+              <Separator/>
+              <MenuItem Header="{Binding LblModeProfile}" Tag="Profile" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeProfile, Mode=OneWay}" Click="OnModeClick"/>
+              <MenuItem Header="{Binding LblModeDeletePts}" Tag="DeletePoly" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeDeletePoly, Mode=OneWay}" Click="OnModeClick"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Herramientas: dirección de caída y transversal -->
+        <Button x:Name="BtnGroupTools" Classes="grp" Height="28" Padding="7,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>
+            <TextBlock Text="{Binding LblGroupTools}" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Text="▾" FontSize="9" Opacity="0.6" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{Binding LblModeDirection}" Tag="Direction" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeDirection, Mode=OneWay}" Click="OnModeClick"/>
+              <MenuItem Header="{Binding LblModeTransversal}" Tag="Transversal" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsModeTransversal, Mode=OneWay}" Click="OnModeClick"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Capas: los tres mapas (Survey / Propuesto / Corte-Relleno) -->
+        <Button x:Name="BtnGroupLayers" Classes="grp" Height="28" Padding="7,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 15.46l7.37-5.73L21 11.27l-9-7-9 7 1.63 1.27L12 15.46zM12 2L3 9l1.63 1.27L12 15.46l7.37-5.73L21 9l-9-7z"/>
+            <TextBlock Text="{Binding LblGroupLayers}" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Text="▾" FontSize="9" Opacity="0.6" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{Binding LblViewSurvey}" Tag="Survey" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsViewSurvey, Mode=OneWay}" Click="OnViewClick"/>
+              <MenuItem Header="{Binding LblViewProposed}" Tag="Proposed" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsViewProposed, Mode=OneWay}"
+                        IsEnabled="{Binding HasDesign}" Click="OnViewClick"/>
+              <MenuItem Header="{Binding LblViewCutFill}" Tag="CutFill" ToggleType="Radio"
+                        FontSize="12" IsChecked="{Binding IsViewCutFill, Mode=OneWay}"
+                        IsEnabled="{Binding HasDesign}" Click="OnViewClick"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+
+        <Rectangle Width="1" Height="22" Fill="#2A3140" Margin="6,0"/>
+
+        <!-- Deshacer -->
+        <Button x:Name="BtnUndo" Height="28" Padding="7,3" IsEnabled="{Binding CanUndo}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.43 17.15 8 12.5 8z"/>
+            <TextBlock Text="{Binding LblUndo}" FontSize="12" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+        <!-- Ayuda: chuleta de modos y atajos -->
+        <Button x:Name="BtnHelp" Height="28" Padding="7,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="14" Height="14"
+                      Data="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/>
+            <TextBlock Text="{Binding LblHelp}" FontSize="12" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+        <TextBlock Text="{Binding Hint}" FontSize="11" Opacity="0.55"
+                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,340">
+      <Grid Grid.Column="0" RowDefinitions="*,Auto">
+        <local:FieldMapControl x:Name="Map" Grid.Row="0"
+                               Field="{Binding Field}" Mode="{Binding MapMode}"
+                               ProfileLine="{Binding ProfileLine}"
+                               DirectionLine="{Binding DirectionLine}"
+                               CrossLine="{Binding CrossLine}"
+                               CrossAz="{Binding CrossPreviewAz}"
+                               ActiveZoneId="{Binding ActiveZoneIdUi}"
+                               BandStamp="{Binding BandStamp}"
+                               View="{Binding MapView}"
+                               Design="{Binding Design}"/>
+        <local:ProfileChartControl x:Name="ProfileBox" Grid.Row="1"
+                                   Data="{Binding ProfileData}" Design="{Binding Design}" Height="210"
+                                   IsVisible="{Binding HasProfile}"/>
+      </Grid>
+
+      <Border Grid.Column="1" Background="#171B24"
+              BorderBrush="#2A3140" BorderThickness="1,0,0,0">
+        <ScrollViewer>
+          <StackPanel Margin="14,14,16,14" Spacing="12">
+
+            <!-- cabecera: título + unidades (f9) + selector de idioma (fase 1.5) -->
+            <DockPanel>
+              <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding LangChoices}"
+                        SelectedIndex="{Binding LangIndex}" FontSize="11"
+                        Height="28" MinWidth="96" VerticalAlignment="Top"/>
+              <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding UnitsChoices}"
+                        SelectedIndex="{Binding UnitsIndex}" FontSize="11"
+                        Height="28" MinWidth="132" VerticalAlignment="Top"
+                        ToolTip.Tip="{Binding LblUnits}"/>
+              <TextBlock Text="OG3D Design" FontSize="20" FontWeight="SemiBold"
+                         Foreground="#E7ECF3" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            </DockPanel>
+
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Opacity="0.8"/>
+
+            <Separator/>
+
+            <TextBlock Text="{Binding FieldTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding LblOrigin}" FontSize="11" Opacity="0.6"/>
+              <TextBlock Text="{Binding Origin}" FontSize="12"/>
+            </StackPanel>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding LblBoundary}" FontSize="11" Opacity="0.6"/>
+              <TextBlock Text="{Binding Boundary}" FontSize="12"/>
+            </StackPanel>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding LblPoints}" FontSize="11" Opacity="0.6"/>
+              <TextBlock Text="{Binding Points}" FontSize="12"/>
+            </StackPanel>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding LblExtents}" FontSize="11" Opacity="0.6"/>
+              <TextBlock Text="{Binding Extents}" FontSize="12"/>
+            </StackPanel>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding LblDrainage}" FontSize="11" Opacity="0.6"/>
+              <TextBlock Text="{Binding Plane}" FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <Separator/>
+
+            <!-- zonas de diseño (fase 4a, petición del usuario): campo tejado -->
+            <StackPanel>
+              <TextBlock Text="{Binding LblZones}" FontWeight="SemiBold" FontSize="13" Foreground="#E7ECF3"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblZoneActive}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <ComboBox ItemsSource="{Binding ZoneChoices}" SelectedIndex="{Binding ZoneIndex}"
+                          FontSize="11" Height="26" MinWidth="120"/>
+                <Button x:Name="BtnZoneDelete" Content="{Binding LblZoneDelete}" Height="26" MinWidth="96"
+                        IsEnabled="{Binding HasActiveZone}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding ZonesInfo}" FontSize="11" TextWrapping="Wrap"
+                         Margin="0,6,0,0" Opacity="0.85"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblZoneSmooth}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding ZoneSmooth}" Width="52" Height="26" FontSize="12"
+                         IsEnabled="{Binding HasActiveZone}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding ZonesHint}" FontSize="10" Opacity="0.55"
+                         Margin="0,3,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <Separator/>
+
+            <!-- solucionador de diseño (fase 3) -->
+            <StackPanel>
+              <TextBlock Text="{Binding LblDesign}" FontWeight="SemiBold" FontSize="13" Foreground="#E7ECF3"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblDesignMode}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <ComboBox ItemsSource="{Binding DesignModeChoices}" SelectedIndex="{Binding DesignModeIndex}"
+                          FontSize="11" Height="26" MinWidth="150"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblDesignAz}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignAz}" Width="72" Height="26" FontSize="12"/>
+                <TextBlock Text="{Binding LblDesignSlope}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignSlope}" Width="60" Height="26" FontSize="12"/>
+              </StackPanel>
+              <TextBlock Text="{Binding DesignAzHint}" FontSize="10" Opacity="0.55"
+                         Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblDesignRatio}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignRatio}" Width="56" Height="26" FontSize="12"/>
+                <TextBlock Text="{Binding LblDesignRange}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignSlopeMin}" Width="44" Height="26" FontSize="12"/>
+                <TextBox Text="{Binding DesignSlopeMax}" Width="44" Height="26" FontSize="12"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblDesignCross}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignCross}" Width="56" Height="26" FontSize="12"/>
+                <TextBlock Text="{Binding LblBand}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignBand}" Width="56" Height="26" FontSize="12"/>
+              </StackPanel>
+              <TextBlock Text="{Binding DesignCrossHint}" FontSize="10" Opacity="0.55"
+                         Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding DesignBandHint}" FontSize="10" Opacity="0.55"
+                         Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <CheckBox Content="{Binding LblDesignAnchor}" IsChecked="{Binding DesignAnchor}"
+                        FontSize="11" Margin="0,8,0,0"/>
+              <TextBox Text="{Binding DesignAnchorAlt}" Width="90" Height="26" FontSize="12"
+                       IsEnabled="{Binding DesignAnchor}"/>
+              <CheckBox Content="{Binding LblDesignFitReal}" IsChecked="{Binding DesignFitReal}"
+                        FontSize="11" Margin="0,10,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Spacing="6">
+                <TextBlock Text="{Binding LblDesignRealMargin}" FontSize="11" Opacity="0.6" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding DesignRealMargin}" Width="60" Height="26" FontSize="12"
+                         IsEnabled="{Binding DesignFitReal}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding DesignFitRealHint}" FontSize="10" Opacity="0.55"
+                         Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Spacing="8">
+                <Button x:Name="BtnDesignCalc" Content="{Binding LblDesignCalc}" Height="30" MinWidth="132"/>
+                <Button x:Name="BtnDesignClear" Content="{Binding LblDesignClear}" Height="30" MinWidth="96"
+                        IsEnabled="{Binding HasDesign}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding DesignSummary}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                         Foreground="#E7ECF3"/>
+              <TextBlock Text="{Binding DesignWarnings}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                         Foreground="#E8A033"/>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

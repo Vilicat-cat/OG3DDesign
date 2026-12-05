@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-8A1C77B27F3E}") = "OG3DDesign.Core", "OG3DDesign.Core\OG3DDesign.Core.csproj", "{6379D384-2926-4B06-ABBE-F50FD43B69F4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-8A1C77B27F3E}") = "OG3DDesign.App", "OG3DDesign.App\OG3DDesign.App.csproj", "{D084F7FA-C672-424E-9C78-49799FA21EB3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6379D384-2926-4B06-ABBE-F50FD43B69F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6379D384-2926-4B06-ABBE-F50FD43B69F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6379D384-2926-4B06-ABBE-F50FD43B69F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6379D384-2926-4B06-ABBE-F50FD43B69F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D084F7FA-C672-424E-9C78-49799FA21EB3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D084F7FA-C672-424E-9C78-49799FA21EB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D084F7FA-C672-424E-9C78-49799FA21EB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D084F7FA-C672-424E-9C78-49799FA21EB3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
